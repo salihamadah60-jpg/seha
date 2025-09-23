@@ -88,3 +88,6 @@ dist-ssr
 # Directory for tools like jest
 jest/
 .vercel
+sali
+*.key
+*.pem
