@@ -1,16 +1,31 @@
 module.exports = {
   apps: [
     {
-      name: 'seha-server',
-      script: './server.mjs',  // تعديل المسار ليشير إلى server.mjs
+      name: 'vite-app',
+      script: 'node_modules/.bin/vite',
+      args: '--port 5177',
+      cwd: '/home/ec2-user/seha/client',
       watch: true,
+      env: {
+        NODE_ENV: 'development',
+      },
+      env_production: {
+        NODE_ENV: 'production',
+      }
     },
     {
-      name: 'vite-app',
-      script: 'npm',
-      args: 'run dev',
-      cwd: '/home/ec2-user/seha/client', // المسار الصحيح لتطبيق vite-app
+      name: 'seha-server',
+      script: './server.mjs',
+      cwd: '/home/ec2-user/seha',
       watch: true,
-    },
-  ],
+      env: {
+        NODE_ENV: 'development',
+        PORT: 4000
+      },
+      env_production: {
+        NODE_ENV: 'production',
+        PORT: 4000
+      }
+    }
+  ]
 };

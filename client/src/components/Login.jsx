@@ -43,6 +43,7 @@ const Login = ({ onLoginSuccess }) => {
               placeholder="رقم الهوية / الإقامة"
               value={idNumber}
               onChange={(e) => setIdNumber(e.target.value)}
+              autoComplete="username"
               required
             />
           </div>
@@ -53,6 +54,7 @@ const Login = ({ onLoginSuccess }) => {
               placeholder="رمز الخدمة"
               value={servicecode}
               onChange={(e) => setServiceCode(e.target.value)}
+              autoComplete="current-password"
               required
             />
           </div>
@@ -85,4 +87,3 @@ Login.propTypes = {
 };
 
 export default Login;
-

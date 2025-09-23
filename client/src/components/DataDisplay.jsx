@@ -31,7 +31,7 @@ const DataDisplay = ({ idNumber, servicecode }) => {
   }, [idNumber, servicecode]);
 
   if (loading) {
-    return <div styl="font-family: 'Cairo', sans-serif;">جارِ التحميل..</div>;
+    return <div>جارِ التحميل...</div>;
   }
 
   if (error) {
@@ -77,26 +77,26 @@ const DataDisplay = ({ idNumber, servicecode }) => {
           leaves.map((data) => (
             <div key={data._id} className="data-item">
               <span className="data-label">الاسم:</span>
-              <span>{data.name}</span>
+              <span>{data.name.arabic}</span>
               <span className="data-label">تاريخ إصدار تقرير الإجازة:</span>
               <span>{formatDate(data.issueDate)}</span>
               <span className="data-label">تبدأ من:</span>
-              <span>{formatDate(data.startDate)}</span>
+              <span>{formatDate(data.startDate.gregorian)}</span>
               <span className="data-label">وحتى:</span>
-              <span>{formatDate(data.endDate)}</span>
+              <span>{formatDate(data.endDate.gregorian)}</span>
               <span className="data-label">المدة بالايام:</span>
               <span>{data.leaveDuration}</span>
               <span className="data-label">اسم الطبيب:</span>
-              <span>{data.doctorName}</span>
+              <span>{data.doctorName.arabic}</span>
               <span className="data-label">المسمى الوظيفي:</span>
-              <span>{data.jobTitle}</span>
+              <span>{data.jobTitle.arabic}</span>
             </div>
           ))
         )}
       </div>
       <div className="button-container">
-        <a href="login" className="button">استعلام جديد</a>
-        <a href="https://www.seha.sa/ui#/inquiries" className="button">الرجوع إلى الاستعلامات</a>
+        <a href="javascript:void(0);" className="button" onClick={() => window.history.back()}>استعلام جديد</a>
+        <a href="https://www.seha.sa/ui#/inquiries" className="button">الرجوع للاستعلامات</a>
       </div>
     </div>
   );

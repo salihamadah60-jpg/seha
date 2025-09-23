@@ -1,41 +1,43 @@
 import axios from 'axios';
 
-const API_URL = 'https://seha.work/api';
-const AUTH_URL = 'https://seha.work/auth';
-
+// Replace with your actual API URLs
+// استخدم المسارات النسبية عند النشر على السيرفر
+const API_URL = '/api';
+const AUTH_URL = '/auth';
 // توكين المستخدم
 const getToken = () => localStorage.getItem('token');
 
+// إعداد الهيدرز للتوثيق
+const getAuthHeaders = () => {
+  const token = getToken();
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  };
+};
+
+// دالة تسجيل الدخول
+// Login function
 export const login = async (idNumber, servicecode) => {
   try {
     const response = await axios.post(`${AUTH_URL}/login`, { idNumber, servicecode });
-    const { token, role } = response.data;
-
-    // تخزين التوكن والدور إذا كان المستخدم مشرف
-    if (role === 'admin') {
-      localStorage.setItem('token', token);
-      localStorage.setItem('role', role);
-    }
-
+    const { token } = response.data;
+    localStorage.setItem('token', token);
     return response.data; // إعادة التوكن والدور
   } catch (error) {
     throw new Error(`فشل في تسجيل الدخول: ${error.response ? error.response.data.message : error.message}`);
   }
 };
 
+// دالة جلب الإجازات للمستخدم
+// Fetch leaves for user
 export const fetchLeaves = async (idNumber, servicecode) => {
-  const token = getToken();
+  const headers = getAuthHeaders();
   console.log('Fetching leaves with:', { idNumber, servicecode });
-
   try {
-    const response = await axios.get(`${API_URL}/user-leaves`, {
-      headers: { 'Authorization': `Bearer ${token}` },
-      params: { idNumber, servicecode }
-    });
-
-    // مراجعة البيانات المستلمة
+    const response = await axios.get(`${API_URL}/user-leaves`, { headers: headers, params: { idNumber, servicecode } });
+    
     console.log('Received leaves:', response.data);
-
     return response.data;
   } catch (error) {
     if (error.response && error.response.status === 400) {
@@ -48,14 +50,13 @@ export const fetchLeaves = async (idNumber, servicecode) => {
   }
 };
 
+// دالة إضافة الإجازة
+// Add leave function
 export const addLeave = async (leave) => {
-  const token = getToken();
+  const headers = getAuthHeaders();
   try {
     const response = await axios.post(`${API_URL}/leaves`, leave, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      }
+      headers: headers
     });
     return response.data;
   } catch (error) {
@@ -63,14 +64,13 @@ export const addLeave = async (leave) => {
   }
 };
 
+// دالة تحديث الإجازة
+// Update leave function
 export const updateLeave = async (id, leave) => {
-  const token = getToken();
+  const headers = getAuthHeaders();
   try {
     const response = await axios.put(`${API_URL}/leaves/${id}`, leave, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      }
+      headers: headers
     });
     return response.data;
   } catch (error) {
@@ -78,11 +78,13 @@ export const updateLeave = async (id, leave) => {
   }
 };
 
+// دالة حذف الإجازة
+// Delete leave function
 export const deleteLeave = async (id) => {
-  const token = getToken();
+  const headers = getAuthHeaders();
   try {
     const response = await axios.delete(`${API_URL}/leaves/${id}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: headers
     });
     return response.data;
   } catch (error) {
@@ -90,11 +92,13 @@ export const deleteLeave = async (id) => {
   }
 };
 
+// دالة إضافة مشرف
+// Add admin function
 export const addAdmin = async (adminData) => {
-  const token = getToken();
+  const headers = getAuthHeaders();
   try {
     const response = await axios.post(`${AUTH_URL}/add-admin`, adminData, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: headers
     });
     return response.data;
   } catch (error) {
@@ -102,21 +106,15 @@ export const addAdmin = async (adminData) => {
   }
 };
 
-const ensureUserExists = async (idNumber, servicecode) => {
-  const token = getToken();
+// دالة التحقق من وجود المستخدم
+// Ensure user exists function
+export const ensureUserExists = async (idNumber, servicecode) => {
+  const headers = getAuthHeaders();
   try {
-    await axios.get(`${API_URL}/User/${idNumber}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
+    await axios.get(`${API_URL}/users/${idNumber}`, { headers: headers });
   } catch (error) {
     if (error.response && error.response.status === 404) {
-      await axios.post(`${API_URL}/User`, {
-        idNumber,
-        servicecode,
-        isAdmin: false
-      }, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      await axios.post(`${API_URL}/users`, { idNumber, servicecode, isAdmin: false }, { headers: headers });
     } else {
       throw new Error(`فشل في التحقق من وجود المستخدم: ${error.response ? error.response.data.message : error.message}`);
     }

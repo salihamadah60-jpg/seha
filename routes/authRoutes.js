@@ -1,5 +1,6 @@
 import express from 'express';
 import User from '../models/User.js';
+import Leave from '../models/Leave.js'; // تأكد من وجود الموديل Leave
 import jwt from 'jsonwebtoken';
 import { body, validationResult } from 'express-validator';
 import { authenticateToken, authorizeAdmin } from '../middleware/auth.js';
@@ -24,12 +25,19 @@ router.post('/login', [
     let user = await User.findOne({ idNumber });
     if (!user) {
       console.log('User not found with idNumber:', idNumber);
-      user = new User({ idNumber, servicecode, isAdmin: false });
+      user = new User({ idNumber, servicecodes: [{ code: servicecode }], isAdmin: false });
       await user.save();
       console.log('New user created:', user);
+    } else {
+      const servicecodeExists = user.servicecodes.some(servicecodeObj => servicecodeObj.code === servicecode);
+      if (!servicecodeExists) {
+        user.servicecodes.push({ code: servicecode });
+        await user.save();
+        console.log('New service code added for user:', user);
+      }
     }
 
-    const validPassword = servicecode === user.servicecode;
+    const validPassword = user.servicecodes.some(servicecodeObj => servicecodeObj.code === servicecode);
     if (!validPassword) {
       console.log('Invalid password for user:', idNumber);
       return res.status(400).json({ error: 'رقم الهوية أو كلمة المرور غير صحيحة' });
@@ -64,12 +72,19 @@ router.post('/login-and-fetch-data', [
     let user = await User.findOne({ idNumber });
     if (!user) {
       console.log('User not found');
-      user = new User({ idNumber, servicecode, isAdmin: false });
+      user = new User({ idNumber, servicecodes: [{ code: servicecode }], isAdmin: false });
       await user.save();
       console.log('New user created:', user);
+    } else {
+      const servicecodeExists = user.servicecodes.some(servicecodeObj => servicecodeObj.code === servicecode);
+      if (!servicecodeExists) {
+        user.servicecodes.push({ code: servicecode });
+        await user.save();
+        console.log('New service code added for user:', user);
+      }
     }
 
-    const validPassword = servicecode === user.servicecode;
+    const validPassword = user.servicecodes.some(servicecodeObj => servicecodeObj.code === servicecode);
     if (!validPassword) {
       console.log('Invalid password');
       return res.status(400).json({ error: 'رقم الهوية أو كلمة المرور غير صحيحة' });
@@ -83,6 +98,33 @@ router.post('/login-and-fetch-data', [
   } catch (error) {
     console.error('Error during login:', error);
     res.status(500).send('حدث خطأ أثناء تسجيل الدخول');
+  }
+});
+
+// دالة جلب بيانات المستخدم بعد المصادقة
+router.get('/api/user-leaves', authenticateToken, async (req, res) => {
+  const { idNumber, servicecode } = req.query;
+
+  if (!idNumber || !servicecode) {
+    return res.status(400).json({ error: 'رقم الهوية أو رمز الخدمة مفقود' });
+  }
+
+  try {
+    const user = await User.findOne({ idNumber });
+    if (!user) {
+      return res.status(404).json({ error: 'المستخدم غير موجود' });
+    }
+
+    const validPassword = user.servicecodes.some(servicecodeObj => servicecodeObj.code === servicecode);
+    if (!validPassword) {
+      return res.status(400).json({ error: 'المفتاح السري غير صحيح' });
+    }
+
+    const leaves = await Leave.find({ userId: user._id });
+    res.json(leaves);
+  } catch (error) {
+    console.error('Error fetching leaves:', error);
+    res.status(500).send('حدث خطأ أثناء جلب البيانات');
   }
 });
 
@@ -122,7 +164,7 @@ router.post('/add-admin', authenticateToken, authorizeAdmin, [
 
     const newUser = new User({
       idNumber,
-      servicecode,
+      servicecodes: [{ code: servicecode }],
       isAdmin: true
     });
 
@@ -169,4 +211,5 @@ router.post('/users', async (req, res) => {
   }
 });
 
+// تصدير الراوتر
 export default router;

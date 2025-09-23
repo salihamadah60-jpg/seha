@@ -2,7 +2,7 @@
     "name": "seha",
     "short_name": "seha",
     "description": "A description of your app",
-    "start_url": "http://localhost:5173/",  
+    "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#000000",

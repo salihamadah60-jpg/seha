@@ -1,13 +1,46 @@
+/* Self-hosted Cairo font faces */
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/Cairo-ExtraLight.woff2') format('woff2');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/Cairo-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('/fonts/Cairo-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Cairo', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Tajawal', 'Segoe UI', Tahoma, Arial, system-ui, sans-serif;
+  font-weight: 200; /* Default to Cairo ExtraLight site-wide */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Apply Cairo to all elements globally */
+* {
+  font-family: 'Cairo', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Tajawal', 'Segoe UI', Tahoma, Arial, system-ui, sans-serif !important;
+}
+
+/* Ensure placeholders also use Cairo */
+input::placeholder,
+textarea::placeholder,
+select::placeholder {
+  font-family: 'Cairo', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Tajawal', 'Segoe UI', Tahoma, Arial, system-ui, sans-serif !important;
+}
+
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }

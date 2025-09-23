@@ -1,14 +1,28 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>seha</title> <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;400;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="/tr.png" type="image/png"> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة صحة - تسجيل الدخول</title>
+    <!-- Self-hosted Cairo: preload local font files -->
+    <link rel="preload" href="/fonts/Cairo-ExtraLight.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Cairo-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="/tr.png" type="image/png">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <!-- تم حذف كود تغيير المسار تلقائياً -->
 </head>
 <body>
     <div id="root"></div>
     <script type="module" src="/src/index.jsx"></script>
+      <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll('body *').forEach(el => {
+        if (el.textContent.trim() === '#') {
+          el.remove();
+        }
+      });
+    });
+  </script>
 </body>
 </html>

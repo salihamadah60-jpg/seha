@@ -1,0 +1,113 @@
+الملفاااات والاكواد المستخدمة في التطبيق الاخر والتي ارسد منك مساعدتي في تنفيذ وظائفها في تطبيقي هذا هي 
+
+
+app.get('', (req, res) => {
+  const query = (req.query.q || '').toLowerCase();
+  const files = fs.readdirSync(IMAGES_DIR);
+  
+  const hospitals = files
+    .filter(file => file.endsWith('.png'))
+    .map(file => ({
+      name: path.basename(file, '.png'),
+      path: `/images/${file}`
+    }))
+    .filter(hospital => hospital.name.toLowerCase().includes(query));
+  
+  res.json(hospitals);
+});
+//لا تنسى ان تقوم بالتعامل مع query هذه بشكل صحيح في تطبيق seha
+const HospitalSelector = () => {
+  const [inputValue, setInputValue] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+app.post('', async (req, res) => {
+  try {
+    const { imagePath } = req.body || {};
+    if (!imagePath) {
+      return res.status(400).send('imagePath is required');
+    }
+
+    const fullPath = path.join(IMAGES_DIR, path.basename(imagePath));
+    
+    // التحقق من وجود الصورة
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).send('Image not found');
+    }
+app.use('/images', express.static(IMAGES_DIR));
+
+  useEffect(() => {
+    if (inputValue.trim() === '') {
+      setSuggestions([]);
+      return;
+    }
+
+    const fetchHospitals = async () => {
+      try {
+        const response = await axios.get(`/api/hospitals?q=${inputValue}`);
+        setSuggestions(response.data);
+      } catch (error) {
+        console.error('Error fetching hospitals:', error);
+      }
+    };
+
+    const debounceTimer = setTimeout(fetchHospitals, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [inputValue]);
+
+  // اختيار مستشفى
+  const handleSelect = (hospital) => {
+    setInputValue(hospital.name);
+    setSelectedImage(hospital.path);
+    setSuggestions([]);
+  };
+
+في الواجهة الامامية مع التعليمات المعلقة  //اكواد ال css هذه قم باضافتها الى المكان المناسب
+        {suggestions.length > 0 && (
+          <ul style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            background: 'white',
+            listStyle: 'none',
+            padding: 0,
+            margin: '5px 0 0',
+            maxHeight: '200px',
+            overflowY: 'auto',
+            zIndex: 1000
+          }}>
+            {suggestions.map((hospital, index) => (
+              <li
+                key={index}
+                onClick={() => handleSelect(hospital)}
+                style={{
+                  padding: '10px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderBottom: '1px solid #eee'
+                }}
+              >
+                <img
+                  src={hospital.path}
+                  alt={hospital.name}
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    marginRight: '10px',
+                    objectFit: 'contain'
+                  }}
+                />
+                {hospital.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+
+

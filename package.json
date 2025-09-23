@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.mjs",
+    "build:hospitals": "node scripts/ocr_hospitals.cjs",
+    "init:hospital-overrides": "node scripts/ocr_hospitals.cjs --init-overrides"
   },
   "keywords": [],
   "author": "",
@@ -25,14 +27,18 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "express-handlebars": "^8.0.1",
-    "express-rate-limit": "^7.5.0",
+    "express-rate-limit": "^7.4.1",
     "express-session": "^1.18.1",
     "express-validator": "^7.2.0",
     "formik": "^2.4.6",
+    "fs-extra": "^11.3.0",
+    "handlebars": "^4.7.8",
     "helmet": "^8.0.0",
     "html-pdf": "^3.0.1",
     "jsonwebtoken": "^9.0.2",
     "jspdf": "^2.5.2",
+    "moment": "^2.30.1",
+    "moment-hijri": "^3.0.0",
     "mongodb": "^6.10.0",
     "mongoose": "^8.8.1",
     "morgan": "^1.10.0",
@@ -41,9 +47,11 @@
     "nodemon": "^3.1.7",
     "pdfkit": "^0.16.0",
     "phantomjs-prebuilt": "^2.1.16",
-    "puppeteer": "^24.1.0",
+    "puppeteer": "^24.2.1",
+    "tesseract.js": "^5.1.1",
     "twilio": "^5.4.0",
-    "winston": "^3.17.0"
+    "winston": "^3.17.0",
+    "ws": "^8.18.0"
   },
   "type": "module"
 }

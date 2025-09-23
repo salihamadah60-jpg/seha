@@ -1,8 +1,6 @@
 import express from 'express';
 import apiRoutes from './apiRoutes.js';
-import puppeteer from 'puppeteer';
-import jsPDF from 'jspdf';
-import pdfkit from 'pdfkit';
+import pdfkit from 'pdfkit'; // احتفظ فقط بـ pdfkit
 import fs from 'fs';
 
 const router = express.Router();
@@ -25,19 +23,6 @@ router.get('/convert', async (req, res) => {
     let pdfBuffer;
 
     const methods = [
-        async () => {
-            const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-            const page = await browser.newPage();
-            await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
-            const buffer = await page.pdf({ format: 'A4' });
-            await browser.close();
-            return buffer;
-        },
-        async () => {
-            const doc = new jsPDF();
-            doc.text("Example content", 10, 10);
-            return doc.output();
-        },
         async () => {
             const doc = new pdfkit();
             doc.text('Example content');

@@ -9,34 +9,25 @@ import bodyParser from 'body-parser';
 import session from 'express-session';
 import multer from 'multer';
 import cors from 'cors';
-import cookieParser from 'cookie-parser'; // استيراد cookie-parser
+import cookieParser from 'cookie-parser';
 import indexRouter from './routes/index.js';
 import authRouter from './routes/authRoutes.js';
 import apiRouter from './routes/apiRoutes.js';
 import userRouter from './routes/userRoutes.js';
-
-// استيراد المكتبات المطلوبة للصفحة الجانبية
 import puppeteer from 'puppeteer';
-import jsPDF from 'jspdf';
-import pdfkit from 'pdfkit';
 import path from 'path';
 import fs from 'fs';
-
-// إضافة هذه الأسطر لتعريف __dirname في ES module
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-
 dotenv.config();
 
 const app = express();
 
-// تفعيل خاصية trust proxy
 app.set('trust proxy', 1);
 
-// إعدادات تسجيل الدخول
 const loggerInstance = winston.createLogger({
     level: 'info',
     format: winston.format.json(),
@@ -46,23 +37,19 @@ const loggerInstance = winston.createLogger({
     ],
 });
 
-// إعداد CORS
 app.use(cors({
-    origin: ['https://seha.work', 'http://localhost:3000'], // التأكد من إضافة كلا الأصلين
+    origin: ['https://seha.work', 'https://seha.live', 'http://localhost:5177', 'http://51.20.127.223:5177'],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
-
+app.options('*', cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// إعداد الكوكيز
-app.use(cookieParser()); // استخدام cookie-parser
-
-// إعداد الجلسات
 app.use(session({
     secret: process.env.SESSION_SECRET || 'your-secret-key',
     resave: false,
@@ -73,14 +60,17 @@ app.use(session({
 app.use(logger('dev'));
 app.use(helmet());
 
-// إعداد معدل الطلبات
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 دقيقة
-    max: 30 // الحد الأقصى 30 طلبًا
+    windowMs: 15 * 60 * 1000,
+    max: 30,
+    // Skip lightweight image/suggestions endpoints to avoid blocking admin submission
+    skip: (req) => {
+        const url = req.originalUrl || req.url || '';
+        return url.startsWith('/api/hospitals') || url.startsWith('/api/images');
+    }
 });
 app.use(limiter);
 
-// إعداد Multer للتعامل مع الملفات المرفوعة
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         cb(null, 'uploads/');
@@ -95,13 +85,11 @@ mongoose.connect(process.env.MONGODB_URI)
     .then(() => loggerInstance.info('Connected to MongoDB'))
     .catch((err) => loggerInstance.error('Error connecting to MongoDB:', err));
 
-// تعريف المسارات
 app.use('/', indexRouter);
 app.use('/auth', authRouter);
 app.use('/api', apiRouter);
 app.use('/users', userRouter);
 
-// نقطة الاتصال لاستقبال إشعارات حالة التسليم من Twilio
 app.post('/status-callback', (req, res) => {
     const messageSid = req.body.MessageSid;
     const status = req.body.MessageStatus;
@@ -109,9 +97,7 @@ app.post('/status-callback', (req, res) => {
     res.status(200).send('OK');
 });
 
-// إعداد مسار الصفحة الجانبية لتحويل إلى PDF
 app.use(express.static(path.join(__dirname, 'client/public')));
-
 app.get('/convert', async (req, res) => {
     const url = req.query.url;
     if (!url) {
@@ -120,54 +106,51 @@ app.get('/convert', async (req, res) => {
         return res.status(400).send(errorMessage);
     }
 
-    let pdfBuffer;
+    try {
+        const launchOptions = {
+            executablePath: 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+        };
+        const browser = await puppeteer.launch(launchOptions);
+        const page = await browser.newPage();
+        await page.goto(url, { waitUntil: 'networkidle0' });
+        const pdfBuffer = await page.pdf({ format: 'A4' });
+        await browser.close();
 
-    const methods = [
-        async () => {
-            // استخدام Puppeteer
-            const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
-            const page = await browser.newPage();
-            await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 });
-            const buffer = await page.pdf({ format: 'A4' });
-            await browser.close();
-            return buffer;
-        },
-        async () => {
-            // استخدام jsPDF
-            const doc = new jsPDF();
-            doc.text("Example content", 10, 10);
-            return doc.output();
-        },
-        async () => {
-            // استخدام pdfkit
-            const doc = new pdfkit();
-            doc.text('Example content');
-            let chunks = [];
-            return new Promise((resolve, reject) => {
-                doc.on('data', chunk => chunks.push(chunk));
-                doc.on('end', () => resolve(Buffer.concat(chunks)));
-                doc.end();
-            });
-        }
-    ];
-
-    for (const method of methods) {
-        try {
-            pdfBuffer = await method();
-            if (pdfBuffer) break;
-        } catch (error) {
-            loggerInstance.error(`Error in method ${method.name}`, { error: error.message, stack: error.stack });
-        }
-    }
-
-    if (pdfBuffer) {
         res.type('application/pdf');
         res.send(pdfBuffer);
-    } else {
-        const errorMessage = 'All PDF generation methods failed.';
-        loggerInstance.error(errorMessage, { url });
+    } catch (error) {
+        loggerInstance.error('Error generating PDF', { error: error.message, stack: error.stack });
         res.status(500).send('حدث خطأ أثناء تحويل الصفحة إلى PDF.');
     }
+});
+
+// مسار لكتابة وتعديل محتوى ملف table.html
+app.post('/write-html', (req, res) => {
+    const { content } = req.body;
+    const filePath = path.join(__dirname, 'seha', 'views', 'table.html');
+
+    fs.writeFile(filePath, content, (err) => {
+        if (err) {
+            loggerInstance.error('Error writing to file', { error: err.message, stack: err.stack });
+            return res.status(500).send('حدث خطأ أثناء كتابة الملف.');
+        }
+        console.log('File has been saved!');
+        res.status(200).send('تم حفظ الملف بنجاح!');
+    });
+});
+
+// مسار لحذف ملف table.html
+app.delete('/delete-html', (req, res) => {
+    const filePath = path.join(__dirname, 'seha', 'views', 'table.html');
+
+    fs.unlink(filePath, (err) => {
+        if (err) {
+            loggerInstance.error('Error deleting file', { error: err.message, stack: err.stack });
+            return res.status(500).send('حدث خطأ أثناء حذف الملف.');
+        }
+        console.log('File has been deleted!');
+        res.status(200).send('تم حذف الملف بنجاح!');
+    });
 });
 
 // خطأ معالجة middleware
@@ -176,7 +159,6 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: 'حدث خطأ في الخادم', message: err.message });
 });
 
-// بدء الخادم
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
     loggerInstance.info(`Server is running on port ${PORT}`);

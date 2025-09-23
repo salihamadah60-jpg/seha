@@ -1,9 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App.jsx'; // تأكد من استخدام .jsx هنا
+import App from './App.jsx';
 import './index.css';
-import ErrorBoundary from './ErrorBoundary';
+import ErrorBoundary from './ErrorBoundary.jsx';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -15,4 +15,3 @@ root.render(
         </ErrorBoundary>
     </React.StrictMode>
 );
-

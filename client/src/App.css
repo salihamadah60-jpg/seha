@@ -1,7 +1,7 @@
 body {
   font-family: 'Cairo', sans-serif;
   margin: 0;
-  background-color: #ebebeb;
+  background-color: #fff;
   position: relative;
   overflow-y: scroll; /* تمكين التحرك للأسفل وللأعلى */
   width: auto;
@@ -45,4 +45,4 @@ body {
   z-index: 1000;
   margin-top: auto;
   font-family: 'Cairo', sans-serif;
-}  
+} 

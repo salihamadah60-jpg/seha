@@ -1,54 +1,41 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { NodeGlobalsPolyfillPlugin } from '@esbuild-plugins/node-globals-polyfill';
-import { NodeModulesPolyfillPlugin } from '@esbuild-plugins/node-modules-polyfill';
-import rollupNodePolyfills from 'rollup-plugin-node-polyfills';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 export default defineConfig({
-  base: '',
+  base: '/',
   plugins: [
     react(),
-    NodeGlobalsPolyfillPlugin({
-      buffer: true
+    // Copy public/fonts to dist/fonts so absolute /fonts/... works in production
+    viteStaticCopy({
+      targets: [
+        { src: 'public/fonts/**/*', dest: 'fonts' },
+      ],
     }),
-    NodeModulesPolyfillPlugin(),
-    rollupNodePolyfills(),
   ],
   resolve: {
     alias: {
-      buffer: 'buffer',
       process: 'process/browser',
     },
   },
-  optimizeDeps: {
-    esbuildOptions: {
-      define: {
-        global: 'globalThis',
-      },
-      plugins: [
-        NodeGlobalsPolyfillPlugin({
-          buffer: true
-        }),
-        NodeModulesPolyfillPlugin()
-      ]
-    },
-  },
+
   build: {
-    outDir: 'client/build',
-    rollupOptions: {
-      plugins: [
-        rollupNodePolyfills()
-      ],
-      output: {
-        assetFileNames: 'assets/[name][extname]',
-        chunkFileNames: 'assets/[name].js',
-        entryFileNames: 'assets/[name].js',
-      }
-    }
+    copyPublicDir: true, // ensure /public (e.g., /fonts) copied to dist
+    assetsDir: 'assets',
+    outDir: 'dist'
   },
+
   server: {
     host: '0.0.0.0',
-    port: 5173,
+    port: 5177, // تأكد من تحديد المنفذ 5177 هنا
+    fs: {
+      allow: [
+        '/home/ec2-user/seha',
+        '/home/ec2-user/seha/client', // تحديد المجلد المسموح به
+        '/home/ec2-user/seha/client/src',
+        'C:/Users/ODEY TECH/Desktop/seha/client/src',
+      ],
+    },
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:4000',
@@ -61,9 +48,5 @@ export default defineConfig({
         secure: false,
       },
     },
-    fs: {
-      allow: ['client/public/sehaAp']
-    }
   },
-  assetsInclude: ['**/*.html'],
 });
