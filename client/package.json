@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "axios": "^1.12.2",
     "buffer": "^6.0.3",
     "hijri-date": "^0.2.2",
     "html2canvas": "^1.4.1",
